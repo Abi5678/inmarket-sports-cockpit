@@ -1,0 +1,4 @@
+# Inmarket sports cockpit
+mcp
+httpx
+pydantic

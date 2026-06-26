@@ -1,0 +1,186 @@
+<!doctype html>
+<!-- Inmarket sports cockpit -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Inmarket sports cockpit</title>
+  <link rel="icon" href="/static/inmarket-logo.png" type="image/png">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/static/inmarket-logo.png" alt="Inmarket" class="brand-mark" width="44" height="44" />
+      <span class="brand-name">INMARKET SPORTS COCKPIT</span>
+    </div>
+    <div class="header-controls">
+      <div class="picker-wrap">
+        <span id="leagueIconBadge" class="picker-icon-badge" aria-hidden="true"></span>
+        <select id="leaguePicker" class="picker" aria-label="Select league" disabled>
+          <option value="">Loading live networks…</option>
+        </select>
+      </div>
+      <select id="matchPicker" class="picker picker-wide" aria-label="Select match" disabled>
+        <option value="">Loading matches…</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="cockpit">
+    <div class="workspace">
+      <section class="scorecard" id="scorecard">
+        <div class="scorecard-main">
+          <div class="team">
+            <img class="team-mark is-hidden" id="awayMark" alt="" />
+            <div class="abbr" id="awayAbbr">—</div>
+            <div class="score" id="awayScore">—</div>
+          </div>
+          <div class="meta">
+            <div class="status" id="gameStatus">—</div>
+            <div class="title" id="gameTitle">Loading match…</div>
+          </div>
+          <div class="team">
+            <img class="team-mark is-hidden" id="homeMark" alt="" />
+            <div class="abbr" id="homeAbbr">—</div>
+            <div class="score" id="homeScore">—</div>
+          </div>
+        </div>
+        <div class="scorecard-telemetry">
+          <div class="telemetry-badge telemetry-weather" id="weatherTelemetry"></div>
+          <div class="telemetry-badge telemetry-odds" id="oddsTelemetry"></div>
+        </div>
+      </section>
+
+      <article class="tcard commentary-card" id="commentaryCard">
+        <header class="tcard-head">
+          <span class="tcard-icon" id="commentaryIcon" aria-hidden="true"></span>
+          Live Commentary
+        </header>
+        <div class="tcard-body" id="commentaryBody">
+          <p class="tcard-empty">Awaiting play-by-play…</p>
+        </div>
+      </article>
+
+      <section class="prompts" id="prompts"></section>
+
+      <div class="controls">
+        <div class="buddy-mode-bar">
+          <span class="buddy-mode-label">Bud — on the couch</span>
+          <div class="buddy-mode-toggle" role="group" aria-label="Bud interaction mode">
+            <button id="voiceModeBtn" type="button" class="mode-btn mode-btn-active" aria-pressed="true">
+              <span class="mode-icon" id="voiceModeIcon" aria-hidden="true"></span> Voice
+            </button>
+            <button id="chatModeBtn" type="button" class="mode-btn" aria-pressed="false">
+              <span class="mode-icon" id="chatModeIcon" aria-hidden="true"></span> Silent Chat
+            </button>
+          </div>
+        </div>
+
+        <div id="voiceControls" class="voice-controls">
+          <button id="micBtn" class="mic" aria-label="Talk to Bud">
+            <span id="micIcon" class="mic-icon" aria-hidden="true"></span>
+            <span id="micLabel">Talk to Bud</span>
+          </button>
+          <div class="status-pill" id="connStatus">disconnected</div>
+        </div>
+      </div>
+
+      <section class="buddy-workspace" id="buddyWorkspace">
+        <div class="voice-transcript" id="voiceTranscript" aria-live="polite"></div>
+
+        <div class="chat-panel" id="chatPanel" hidden>
+          <div class="chat-panel-header">
+            <div>
+              <div class="chat-panel-title">Bud</div>
+              <div class="chat-panel-sub">Silent Chat — couch mode</div>
+            </div>
+            <span class="chat-live-dot" aria-hidden="true"></span>
+          </div>
+          <div class="chat-stream" id="chatStream" aria-live="polite">
+            <div class="chat-welcome">Ask Bud about the score, last play, weather at the stadium, lines, or who's balling out — he'll hit you with live data and couch-side banter.</div>
+          </div>
+          <form class="chat-composer" id="chatForm">
+            <input
+              type="text"
+              id="chatInput"
+              placeholder="Type a message to Bud..."
+              autocomplete="off"
+              aria-label="Chat message to Bud"
+            />
+            <button type="submit" id="chatSend" class="chat-send-btn">Send</button>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <aside class="side-panel">
+      <article class="tcard" id="playerStatsCard">
+        <header class="tcard-head">
+          <span class="tcard-icon" id="playerIcon" aria-hidden="true"></span>
+          Player Stats
+        </header>
+        <form class="tcard-search" id="playerSearchForm">
+          <input
+            type="text"
+            id="playerSearchInput"
+            class="tcard-search-input"
+            placeholder="Search player name…"
+            autocomplete="off"
+            aria-label="Search player name"
+          />
+          <button type="submit" class="tcard-search-btn" id="playerSearchBtn">Search</button>
+        </form>
+        <div class="tcard-body" id="playerStatsBody">
+          <p class="tcard-empty">Enter a player name above to view stats.</p>
+        </div>
+      </article>
+      <article class="tcard" id="scheduleCard">
+        <header class="tcard-head">
+          <span class="tcard-icon" id="scheduleIcon" aria-hidden="true"></span>
+          Schedule
+        </header>
+        <div class="tcard-body" id="scheduleBody">
+          <p class="tcard-empty">Loading schedule…</p>
+        </div>
+      </article>
+      <section class="watch-party" id="watchPartyPanel" hidden>
+        <div class="watch-party-header">
+          <div class="watch-party-title-row">
+            <span id="watchPartyIcon" class="watch-party-icon" aria-hidden="true"></span>
+            <div>
+              <div class="watch-party-title">Enterprise Watch Party Sync</div>
+              <div class="watch-party-sub">Community sync rooms for active productions</div>
+            </div>
+          </div>
+        </div>
+        <div class="watch-party-body" id="watchPartyBody">
+          <button type="button" id="watchPartyStartBtn" class="watch-party-start">
+            Start Watch Party
+          </button>
+          <div class="watch-party-active" id="watchPartyActive" hidden>
+            <div class="watch-party-meta">
+              <span class="watch-party-label">Platform</span>
+              <span class="watch-party-value" id="watchPartyPlatform">—</span>
+            </div>
+            <div class="watch-party-meta">
+              <span class="watch-party-label">Bound stream</span>
+              <span class="watch-party-value" id="watchPartyGameId">—</span>
+            </div>
+            <div class="watch-party-invite" id="watchPartyInvite">
+              <span id="watchPartyInviteIcon" aria-hidden="true"></span>
+              <div class="watch-party-invite-text">
+                <span class="watch-party-label">Invite link generated</span>
+                <code class="watch-party-link" id="watchPartyLink">—</code>
+              </div>
+              <button type="button" class="watch-party-copy" id="watchPartyCopyBtn">Copy</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

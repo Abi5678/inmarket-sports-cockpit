@@ -1,0 +1,9 @@
+# Inmarket sports cockpit
+.venv/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+.cache/
+.claude/
+.vercel/
