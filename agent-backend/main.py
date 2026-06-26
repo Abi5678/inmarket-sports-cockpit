@@ -17,6 +17,7 @@ from engagement import build_engagement_hub
 from games import league_model
 from agent import stream_agent_response
 from catalog_service import get_game_directory
+from direct_tools import build_direct_tools
 from mcp_client import McpSessionManager
 from voice_live import handle_voice_live
 
@@ -32,15 +33,24 @@ mcp_manager = McpSessionManager()
 async def lifespan(app: FastAPI):
     if not os.environ.get("GEMINI_API_KEY"):
         logger.warning("GEMINI_API_KEY not set — /api/agent/chat will return 503")
-    try:
-        tools = await mcp_manager.start()
-        app.state.mcp_tools = tools
-        app.state.tool_names = [t.name for t in tools]
-        logger.info("MCP session started with tools: %s", app.state.tool_names)
-    except Exception:
-        logger.exception("Failed to start MCP session")
-        app.state.mcp_tools = []
-        app.state.tool_names = []
+    if os.getenv("VERCEL"):
+        app.state.mcp_tools = build_direct_tools()
+        app.state.tool_names = [t.name for t in app.state.mcp_tools]
+        app.state.tools_mode = "direct"
+        logger.info("Vercel runtime: using direct in-process tools")
+    else:
+        try:
+            tools = await mcp_manager.start()
+            app.state.mcp_tools = tools
+            app.state.tool_names = [t.name for t in tools]
+            app.state.tools_mode = "mcp"
+            logger.info("MCP session started with tools: %s", app.state.tool_names)
+        except Exception:
+            logger.exception("Failed to start MCP session — falling back to in-process tools")
+            app.state.mcp_tools = build_direct_tools()
+            app.state.tool_names = [t.name for t in app.state.mcp_tools]
+            app.state.tools_mode = "direct"
+            logger.info("Direct tools loaded: %s", app.state.tool_names)
     app.state.catalog = {"status": "initializing", "games": [], "leagues": [], "by_league": {}}
     app.state.game_index = {}
     try:
@@ -107,9 +117,11 @@ async def index():
 
 @app.get("/health")
 async def health():
+    tools = getattr(app.state, "mcp_tools", [])
     return {
         "status": "ok",
-        "mcp_connected": bool(getattr(app.state, "mcp_tools", [])),
+        "mcp_connected": bool(tools),
+        "tools_mode": getattr(app.state, "tools_mode", "unknown"),
         "tools": getattr(app.state, "tool_names", []),
         "gemini_configured": bool(os.environ.get("GEMINI_API_KEY")),
     }
