@@ -236,6 +236,11 @@ The `frontend/` directory is static files. Serve it from a CDN (CloudFront, Verc
 curl http://localhost:8000/health
 ```
 
+## Vercel Live Deployment
+
+```https://inmarket-sports-cockpit.vercel.app
+```
+
 ```json
 {
   "status": "ok",
