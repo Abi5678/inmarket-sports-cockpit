@@ -238,7 +238,8 @@ curl http://localhost:8000/health
 
 ## Vercel Live Deployment
 
-```https://inmarket-sports-cockpit.vercel.app
+```bash
+https://inmarket-sports-cockpit.vercel.app
 ```
 
 ```json
